@@ -1,0 +1,129 @@
+[
+  {
+    "step": "products",
+    "http": 200,
+    "dt": 0.89,
+    "n": 5,
+    "sample": [
+      {
+        "id": 301296,
+        "name": "Wella Permanent hårfarve i creme",
+        "price": "14495",
+        "currency": "DKK"
+      },
+      {
+        "id": 301233,
+        "name": "Cartier Déclaration Parfum 100 ml",
+        "price": "84395",
+        "currency": "DKK"
+      },
+      {
+        "id": 301222,
+        "name": "Hollister Festival Nite for Her Eau de Parfum 100 ",
+        "price": "17995",
+        "currency": "DKK"
+      }
+    ]
+  },
+  {
+    "step": "payment_gateways",
+    "http": 200,
+    "dt": 0.99,
+    "body": [
+      {
+        "id": "reepay_checkout",
+        "title": "Betalingskort",
+        "description": "Betal med betalingskort"
+      },
+      {
+        "id": "reepay_mobilepay",
+        "title": "MobilePay",
+        "description": "Betal med MobilePay"
+      }
+    ]
+  },
+  {
+    "step": "cart_session",
+    "http": 200,
+    "nonce": true,
+    "token": true,
+    "dt": 0.9
+  },
+  {
+    "step": "add_item",
+    "http": 201,
+    "product_id": 301296,
+    "dt": 0.71,
+    "item_id": 301296
+  },
+  {
+    "step": "update_customer",
+    "http": 200,
+    "dt": 0.88,
+    "rates": [
+      {
+        "rate_id": "flat_rate:3",
+        "name": "Fragt 59 kr.",
+        "price": "4720",
+        "selected": true
+      }
+    ],
+    "totals": {
+      "total_items": "11596",
+      "total_items_tax": "2899",
+      "total_fees": "0",
+      "total_fees_tax": "0",
+      "total_discount": "0",
+      "total_discount_tax": "0",
+      "total_shipping": "4720",
+      "total_shipping_tax": "1180",
+      "total_price": "20395",
+      "total_tax": "4079",
+      "tax_lines": [],
+      "currency_code": "DKK",
+      "currency_symbol": "kr.",
+      "currency_minor_unit": 2,
+      "currency_decimal_separator": ",",
+      "currency_thousand_separator": ".",
+      "currency_prefix": "",
+      "currency_suffix": " kr."
+    }
+  },
+  {
+    "step": "select_shipping",
+    "http": 200,
+    "dt": 0.96,
+    "selected": "flat_rate:3",
+    "total_shipping": "4720"
+  },
+  {
+    "step": "sync_cart",
+    "http": 200,
+    "dt": 1.05,
+    "body": {
+      "success": true,
+      "count": 1
+    }
+  },
+  {
+    "step": "checkout",
+    "http": 200,
+    "dt": 4.07,
+    "code": null,
+    "message": null,
+    "order_id": 301311,
+    "redirect": "https://checkout.frisbii.com/#/cs_d34d89de77fc656b733554e6bdd7c172",
+    "stopped_before_payment": true
+  },
+  {
+    "step": "cart_payment_methods",
+    "methods": [
+      "reepay_checkout",
+      "reepay_mobilepay"
+    ]
+  },
+  {
+    "step": "catalog_total",
+    "X-WP-Total": "153"
+  }
+]
