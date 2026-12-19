@@ -296,9 +296,58 @@ export async function getAllProducts(lang: LanguageCode = "da", maxPages = 20): 
   return all;
 }
 
+/**
+ * Store API list queries omit out-of-stock products unless `stock_status` is set.
+ * `lang=da` also drops those out-of-stock slug hits, while `GET /products/{id}`
+ * still returns the published product. Product pages only have the slug, so an
+ * empty default lookup retries the unavailable statuses without `lang`, then
+ * resolves a published WP slug to the Store API id.
+ */
+async function findUnavailableStoreProductBySlug(slug: string): Promise<StoreProduct | null> {
+  for (const stock_status of ["outofstock", "onbackorder"] as const) {
+    const { data } = await storeGet<StoreProduct[]>("/products", {
+      slug,
+      per_page: 1,
+      stock_status,
+    });
+    if (data?.length) return data[0];
+  }
+
+  const publishedId = await publishedProductIdBySlug(slug);
+  if (!publishedId) return null;
+  const { data } = await storeGet<StoreProduct>(`/products/${publishedId}`, {});
+  if (data && !Array.isArray(data)) return data;
+  return null;
+}
+
+async function publishedProductIdBySlug(slug: string): Promise<number | null> {
+  try {
+    const base = getWpApiBase();
+    const url = new URL(
+      `${base}/wp-json/wp/v2/product`,
+      typeof window !== "undefined" ? window.location.origin : "https://zebiza.com",
+    );
+    url.searchParams.set("slug", slug);
+    url.searchParams.set("per_page", "1");
+    const res = await fetch(url.toString(), { headers: { Accept: "application/json" } });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { id?: number; status?: string }[];
+    const hit = data[0];
+    if (!hit?.id || (hit.status && hit.status !== "publish")) return null;
+    return hit.id;
+  } catch (err) {
+    console.warn("[woocommerce] published slug lookup failed:", err);
+    return null;
+  }
+}
+
 export async function getProductBySlug(slug: string, lang: LanguageCode = "da"): Promise<WCProduct | null> {
   const { data } = await storeGet<StoreProduct[]>("/products", { slug, per_page: 1 }, lang);
   if (data?.length) return mapStoreProduct(data[0], lang);
+  if (data) {
+    const unavailable = await findUnavailableStoreProductBySlug(slug);
+    if (unavailable) return mapStoreProduct(unavailable, lang);
+  }
   return mockProducts.find((p) => p.slug === slug) ?? null;
 }
 
