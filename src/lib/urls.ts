@@ -15,8 +15,8 @@ export const CATEGORY_SLUG_ALIASES: Record<string, string> = {
   skincare: "hudpleje-ansigt",
   haircare: "harpleje",
   "hair-care": "harpleje",
-  nails: "negle",
-  "nail-care": "neglepleje",
+  negle: "nails",
+  neglepleje: "nail-care",
   makeup: "kosmetik-ansigt",
   cosmetics: "kosmetik-ansigt",
   perfume: "parfume-dufte",
@@ -26,8 +26,8 @@ export const CATEGORY_SLUG_ALIASES: Record<string, string> = {
 
 /** Categories that should consolidate onto a stronger owner URL. */
 export const CATEGORY_CANONICAL_OWNER: Record<string, string> = {
-  nails: "negle",
-  "nail-care": "negle",
+  negle: "nails",
+  "neglepleje": "nail-care",
   "beauty-tools-generelt": "beauty-tools",
   "facial-tools": "beauty-tools",
   "makeup-pensler": "beauty-tools",

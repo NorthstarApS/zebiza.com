@@ -13,15 +13,15 @@ export interface NavItem {
  * Lifestyle/home collections are demoted out of the main bar.
  */
 export const mainNav: NavItem[] = [
-  { key: "hudpleje", path: "/kategori/hudpleje-ansigt", label: "Hudpleje", accent: "beauty" },
-  { key: "makeup", path: "/kategori/kosmetik-ansigt", label: "Makeup" },
-  { key: "haar", path: "/kategori/harpleje", label: "Hår" },
-  { key: "negle", path: "/kategori/nails", label: "Negle" },
-  { key: "parfume", path: "/kategori/parfume-dufte", label: "Parfume" },
-  { key: "tools", path: "/kategori/beauty-tools", label: "Beauty tools" },
-  { key: "maend", path: "/kategori/barbering-grooming", label: "Mænd" },
-  { key: "brands", path: "/brands", label: "Brands" },
-  { key: "tilbud", path: "/tilbud", label: "Tilbud", accent: "deal", dictKey: "tilbud" },
+  { key: "hudpleje", path: "/kategori/hudpleje-ansigt", dictKey: "hudpleje", accent: "beauty" },
+  { key: "makeup", path: "/kategori/kosmetik-ansigt", dictKey: "makeup" },
+  { key: "haar", path: "/kategori/harpleje", dictKey: "haar" },
+  { key: "negle", path: "/kategori/nails", dictKey: "negle" },
+  { key: "parfume", path: "/kategori/parfume-dufte", dictKey: "parfume" },
+  { key: "tools", path: "/kategori/beauty-tools", dictKey: "tools" },
+  { key: "maend", path: "/kategori/barbering-grooming", dictKey: "maend" },
+  { key: "brands", path: "/brands", dictKey: "brands" },
+  { key: "tilbud", path: "/tilbud", accent: "deal", dictKey: "tilbud" },
 ];
 
 /** Secondary / footer merchandising collections still routable. */

@@ -13,11 +13,23 @@ export function sanitizeCategoryHtml(html: string | undefined, lang: LanguageCod
   return out.trim();
 }
 
+/** Strip page-builder shortcodes from WordPress page HTML and keep the readable content. */
+export function sanitizeStaticHtml(html: string | undefined, lang: LanguageCode): string {
+  if (!html) return "";
+  let out = decodeHtml(html);
+  out = out.replace(/\[\/?vc_[^\]]*\]/gi, "");
+  out = out.replace(/\[\/?contact-form-7[^\]]*\]/gi, "");
+  out = rewriteHtmlLinks(out, lang);
+  return out.trim();
+}
+
 /** Clean product description HTML: decode, dedupe, rewrite internal links. */
 export function sanitizeProductHtml(html: string | undefined, lang: LanguageCode): string {
   if (!html) return "";
   let out = decodeHtml(html);
   out = dedupeParagraphs(out);
+  // Drop schema JSON that was pasted into the product description as visible text.
+  out = out.replace(/\{[\s\S]*?["“]@type["”]\s*:\s*["“](?:Product|FAQPage)["”][\s\S]*?\}\s*\}/g, "");
   out = rewriteHtmlLinks(out, lang);
   // Drop “Se også” blocks that point at unrelated categories (e.g. nail polish → beauty tools).
   return out;

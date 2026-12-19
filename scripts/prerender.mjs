@@ -88,6 +88,7 @@ function decode(s = "") {
   return String(s)
     .replace(/&amp;/g, "&")
     .replace(/&#8211;/g, "–")
+    .replace(/&#8220;|&#8221;/g, '"')
     .replace(/&#038;/g, "&")
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
@@ -147,7 +148,7 @@ function inject(template, { title, description, canonical, robots = "index,follo
   return html;
 }
 
-function navHtml() {
+function navHtml(includeOffers = false) {
   const links = [
     ["/da/kategori/hudpleje-ansigt/", "Hudpleje"],
     ["/da/kategori/kosmetik-ansigt/", "Makeup"],
@@ -157,8 +158,8 @@ function navHtml() {
     ["/da/kategori/beauty-tools/", "Beauty tools"],
     ["/da/kategori/barbering-grooming/", "Mænd"],
     ["/da/brands/", "Brands"],
-    ["/da/tilbud/", "Tilbud"],
   ];
+  if (includeOffers) links.push(["/da/tilbud/", "Tilbud"]);
   return `<nav aria-label="Hovednavigation"><ul>${links
     .map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`)
     .join("")}</ul></nav>`;
@@ -218,7 +219,8 @@ async function main() {
   const brands = await fetchBrands();
   console.log(`Products ${products.length}, categories ${categories.length}, brands ${brands.length}`);
 
-  const beautyProducts = products.filter((p) => !NON_BEAUTY.test(`${p.name} ${p.slug}`));
+  const beautyProducts = products.filter((p) => !NON_BEAUTY.test(`${p.name} ${p.slug}`) && !/refurbish/i.test(`${p.name} ${p.slug}`));
+  const includeOffers = beautyProducts.some((p) => p.on_sale);
 
   // Homepage
   const homeProducts = beautyProducts.filter((p) => p.is_in_stock).slice(0, 12);
@@ -252,7 +254,7 @@ async function main() {
           },
         },
       ],
-      body: `<header><p><img src="/brand/zebiza-logo.webp" alt="Zebiza.com" width="140" height="36" /></p>${navHtml()}</header>
+      body: `<header><p><img src="/brand/zebiza-logo.webp" alt="Zebiza.com" width="140" height="36" /></p>${navHtml(includeOffers)}</header>
         <main>
           <h1>Hudpleje, makeup og parfume — fair priser online</h1>
           <p>Shop serum, foundation, mascara, hårpleje og dufte i én dansk beauty-webshop. Tryg betaling og levering til hele Danmark.</p>
@@ -273,9 +275,16 @@ async function main() {
       description: `${decode(cat.name)} hos Zebiza — dansk beauty-webshop med fair priser.`,
       intro: `Se udvalget i ${decode(cat.name)}.`,
     };
-    const catProducts = beautyProducts
-      .filter((p) => (p.categories || []).some((c) => c.id === cat.id || c.slug === cat.slug))
-      .slice(0, 48);
+    const nameFallback = {
+      nails: /neglelak|nail polish/i,
+      "nail-care": /neglepleje|neglebørste|negleboerste|negleklipper|neglefil|cuticle/i,
+    };
+    let catProducts = beautyProducts.filter((p) =>
+      (p.categories || []).some((c) => c.id === cat.id || c.slug === cat.slug),
+    );
+    if (catProducts.length === 0 && nameFallback[cat.slug]) {
+      catProducts = beautyProducts.filter((p) => nameFallback[cat.slug].test(`${decode(p.name)} ${p.slug}`));
+    }
     const path = `da/kategori/${cat.slug}/index.html`;
     writePage(
       path,
@@ -305,7 +314,7 @@ async function main() {
             url: `${ORIGIN}/da/kategori/${cat.slug}`,
           },
         ],
-        body: `<header>${navHtml()}</header>
+        body: `<header>${navHtml(includeOffers)}</header>
           <main>
             <nav aria-label="Breadcrumb"><a href="/da/">Forside</a> / <span>${esc(copy.h1)}</span></nav>
             <h1>${esc(copy.h1)}</h1>
@@ -339,7 +348,9 @@ async function main() {
       "@context": "https://schema.org",
       "@type": "Product",
       name,
-      description: decode(p.description || p.short_description || name).slice(0, 5000),
+      description: decode(p.description || p.short_description || name)
+        .replace(/\{[\s\S]*?["“]@type["”]\s*:\s*["“](?:Product|FAQPage)["”][\s\S]*?\}\s*\}/g, "")
+        .slice(0, 5000),
       image: (p.images || []).map((i) => i.src),
       sku: p.sku || undefined,
       offers: offer,
@@ -379,7 +390,7 @@ async function main() {
             ],
           },
         ],
-        body: `<header>${navHtml()}</header>
+        body: `<header>${navHtml(includeOffers)}</header>
           <main>
             <nav aria-label="Breadcrumb">
               <a href="/da/">Forside</a>
@@ -392,7 +403,7 @@ async function main() {
             <p><strong>${esc(price.toFixed(2))} kr.</strong></p>
             <p>${p.is_in_stock ? "På lager" : "Udsolgt"}</p>
             ${p.sku ? `<p>SKU: ${esc(p.sku)}</p>` : ""}
-            <div>${esc(decode(p.description || p.short_description || "")).slice(0, 4000)}</div>
+            <div>${esc(productLd.description).slice(0, 4000)}</div>
             <p>Levering typisk 3-6 hverdage. 30 dages returret.</p>
             ${cat ? `<p><a href="/da/kategori/${esc(cat.slug)}/">Se flere i ${esc(decode(cat.name))}</a></p>` : ""}
           </main>`,
@@ -408,7 +419,7 @@ async function main() {
       title: "Brands hos Zebiza — kendte beauty-mærker",
       description: "Udforsk brands hos Zebiza: hudpleje, makeup, hårpleje, parfume og beauty tools.",
       canonical: `${ORIGIN}/da/brands`,
-      body: `<header>${navHtml()}</header><main><h1>Brands</h1><ul>${brands
+      body: `<header>${navHtml(includeOffers)}</header><main><h1>Brands</h1><ul>${brands
         .map((b) => `<li><a href="/da/brand/${esc(b.slug)}/">${esc(decode(b.name))}</a></li>`)
         .join("")}</ul></main>`,
     }),
@@ -416,14 +427,14 @@ async function main() {
   for (const b of brands) {
     const brandProducts = beautyProducts
       .filter((p) => (p.brands || []).some((x) => x.slug === b.slug))
-      .slice(0, 48);
+      ;
     writePage(
       `da/brand/${b.slug}/index.html`,
       inject(template, {
         title: `${decode(b.name)} — shop brandet hos Zebiza`,
         description: `Shop ${decode(b.name)} hos Zebiza — beautyprodukter med fair priser og levering til Danmark.`,
         canonical: `${ORIGIN}/da/brand/${b.slug}`,
-        body: `<header>${navHtml()}</header>
+        body: `<header>${navHtml(includeOffers)}</header>
           <main>
             <h1>${esc(decode(b.name))}</h1>
             <p>Shop ${esc(decode(b.name))} hos Zebiza.</p>
@@ -452,7 +463,7 @@ async function main() {
         description: desc,
         canonical: `${ORIGIN}/da/${slug}`,
         robots: ["tilbud", "shop"].includes(slug) ? "index,follow" : "index,follow",
-        body: `<header>${navHtml()}</header><main><h1>${esc(title)}</h1><p>${esc(desc)}</p></main>`,
+        body: `<header>${navHtml(includeOffers)}</header><main><h1>${esc(title)}</h1><p>${esc(desc)}</p></main>`,
       }),
     );
   }

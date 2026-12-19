@@ -4,6 +4,7 @@ import { Search, ShoppingBag, Menu, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
 import { mainNav } from "@/lib/navigation";
+import { useProducts } from "@/hooks/useProducts";
 import LanguageSwitcher from "./LanguageSwitcher";
 import SearchSuggest from "./SearchSuggest";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,8 @@ export default function Header() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { data: saleProducts } = useProducts({ onSale: true, perPage: 1, beautyOnly: true });
+  const navItems = mainNav.filter((item) => item.key !== "tilbud" || (saleProducts?.length ?? 0) > 0);
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,7 +79,7 @@ export default function Header() {
             aria-label="Kundeservice"
             className="hidden text-sm font-medium hover:text-trend sm:inline"
           >
-            Hjælp
+            {t.footer.contact}
           </Link>
           <button onClick={openCart} aria-label={t.header.cart} className="relative hover:text-trend">
             <ShoppingBag className="h-5 w-5" />
@@ -114,7 +117,7 @@ export default function Header() {
       {/* Main nav (desktop) */}
       <nav className="hidden border-t border-border lg:block" aria-label="Hovednavigation">
         <div className="container-z flex items-center gap-6 overflow-x-auto py-2.5 text-sm font-semibold">
-          {mainNav.map((item) => (
+          {navItems.map((item) => (
             <Link
               key={item.key}
               to={localizedPath(item.path)}
@@ -130,7 +133,7 @@ export default function Header() {
       {mobileOpen && (
         <nav className="border-t border-border lg:hidden" aria-label="Mobilnavigation">
           <div className="container-z flex flex-col divide-y divide-border">
-            {mainNav.map((item) => (
+            {navItems.map((item) => (
               <Link
                 key={item.key}
                 to={localizedPath(item.path)}
@@ -145,7 +148,7 @@ export default function Header() {
               onClick={() => setMobileOpen(false)}
               className="py-3 text-sm font-semibold"
             >
-              Hjælp / kontakt
+              {t.footer.contact}
             </Link>
             <div className="py-3">
               <LanguageSwitcher />

@@ -20,7 +20,7 @@ export default function Brand() {
     queryKey: ["brand-products", lang, slug],
     queryFn: async () => {
       // Store API may not filter by brand slug; fetch and filter client-side for now.
-      const all = await getProducts({ perPage: 100, orderby: "date", beautyOnly: true }, lang);
+      const all = await getProducts({ completeListing: true, orderby: "date", beautyOnly: true }, lang);
       return all.filter(
         (p) => p.brand?.slug === slug || p.brands?.some((b) => b.slug === slug),
       );

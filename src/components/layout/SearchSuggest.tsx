@@ -14,10 +14,10 @@ export default function SearchSuggest({
   query: string;
   onPick: () => void;
 }) {
-  const { lang, localizedPath } = useLanguage();
+  const { t, lang, localizedPath } = useLanguage();
   const q = query.trim();
   const enabled = q.length >= 2;
-  const { data, isLoading } = useSearch(enabled ? q : "");
+  const { data, isLoading } = useSearch(enabled ? q : "", { completeListing: false, perPage: 8 });
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -34,10 +34,10 @@ export default function SearchSuggest({
       role="listbox"
     >
       {isLoading && (
-        <p className="px-3 py-2 text-xs text-muted-foreground">Søger…</p>
+        <p className="px-3 py-2 text-xs text-muted-foreground">{t.common.loading}</p>
       )}
       {!isLoading && items.length === 0 && (
-        <p className="px-3 py-2 text-xs text-muted-foreground">Ingen matches</p>
+        <p className="px-3 py-2 text-xs text-muted-foreground">{t.common.noResults}</p>
       )}
       {items.map((p) => (
         <Link

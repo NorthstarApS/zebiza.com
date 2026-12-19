@@ -9,7 +9,7 @@ import type {
 import { mockCategories, mockProducts, collectionFilters } from "@/lib/mockData";
 import { decodeHtml } from "@/lib/html";
 import { getWpApiBase } from "@/lib/site";
-import { isLikelyNonBeautyProduct } from "@/lib/beautyCatalog";
+import { isHiddenFromMerchandising } from "@/lib/beautyCatalog";
 import { sanitizeProductHtml } from "@/lib/contentSanitize";
 
 /**
@@ -19,10 +19,19 @@ import { sanitizeProductHtml } from "@/lib/contentSanitize";
 
 export const wcConfigured = true;
 
+/** Name fallbacks for categories whose Store assignment does not return the products. */
+const CATEGORY_NAME_FALLBACK: Record<string, RegExp> = {
+  nails: /neglelak|nail polish/i,
+  "nail-care": /neglepleje|neglebørste|negleboerste|negleklipper|neglefil|cuticle/i,
+};
+
 function storeUrl(path: string, params: Record<string, string | number | boolean | undefined>, lang?: LanguageCode) {
   const base = getWpApiBase();
   const url = new URL(`${base}/wp-json/wc/store/v1${path}`, typeof window !== "undefined" ? window.location.origin : "https://zebiza.com");
-  if (lang) url.searchParams.set("lang", lang);
+  // Product, category and brand queries for en/de/sv currently return an empty catalog.
+  // Read the Danish catalog and keep the storefront language in the UI.
+  url.searchParams.set("lang", "da");
+  void lang;
   Object.entries(params).forEach(([k, v]) => {
     if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
   });
@@ -129,7 +138,7 @@ function applyLocalQuery(products: WCProduct[], q: ProductQuery): WCProduct[] {
   }
   if (q.onSale) list = list.filter((p) => p.on_sale);
   if (q.inStock) list = list.filter((p) => p.stock_status === "instock");
-  if (q.beautyOnly) list = list.filter((p) => !isLikelyNonBeautyProduct(p.name, p.slug));
+  if (q.beautyOnly) list = list.filter((p) => !isHiddenFromMerchandising(p.name, p.slug));
   if (q.minPrice != null) list = list.filter((p) => Number(p.price) >= q.minPrice!);
   if (q.maxPrice != null) list = list.filter((p) => Number(p.price) <= q.maxPrice!);
 
@@ -223,21 +232,48 @@ async function resolveCategoryId(q: ProductQuery, lang: LanguageCode): Promise<n
   return cat?.id;
 }
 
+async function storeGetProductPages(
+  params: Record<string, string | number | boolean | undefined>,
+  lang: LanguageCode,
+  completeListing: boolean,
+  pageSize: number,
+  startPage: number,
+): Promise<StoreProduct[] | null> {
+  const first = await storeGet<StoreProduct[]>("/products", { ...params, per_page: pageSize, page: startPage }, lang);
+  if (!first.data) return null;
+  if (!completeListing) return first.data;
+
+  const all = [...first.data];
+  if (first.data.length < pageSize) return all;
+  for (let page = startPage + 1; page <= 20; page++) {
+    const next = await storeGet<StoreProduct[]>("/products", { ...params, per_page: pageSize, page }, lang);
+    if (!next.data?.length) break;
+    all.push(...next.data);
+    if (next.data.length < pageSize) break;
+  }
+  return all;
+}
+
 export async function getProducts(q: ProductQuery = {}, lang: LanguageCode = "da"): Promise<WCProduct[]> {
+  const completeListing = Boolean(q.completeListing);
+  const pageSize = completeListing ? 100 : Math.min(q.perPage ?? 24, 100);
+
   // Collection merchandising keys (nyheder, beauty, …) use local heuristics on fetched lists
   if (q.category && collectionFilters[q.category]) {
-    const { data } = await storeGet<StoreProduct[]>(
-      "/products",
-      {
-        per_page: Math.min(q.perPage ?? 24, 100),
-        orderby: "date",
-        order: "desc",
-      },
+    const collectionOrder =
+      q.category === "populaert"
+        ? { orderby: "popularity" }
+        : { orderby: "date", order: "desc" };
+    const data = await storeGetProductPages(
+      collectionOrder,
       lang,
+      completeListing,
+      pageSize,
+      1,
     );
     const mapped = (data ?? []).map((p) => mapStoreProduct(p, lang));
     const source = data ? mapped : mockProducts;
-    return applyLocalQuery(source, q);
+    return applyLocalQuery(source, { ...q, perPage: completeListing ? undefined : q.perPage });
   }
 
   const categoryId = await resolveCategoryId(q, lang);
@@ -251,8 +287,7 @@ export async function getProducts(q: ProductQuery = {}, lang: LanguageCode = "da
   };
   const o = q.orderby ? orderMap[q.orderby] : { orderby: "date", order: "desc" };
 
-  const { data } = await storeGet<StoreProduct[]>(
-    "/products",
+  const data = await storeGetProductPages(
     {
       category: categoryId,
       search: q.search,
@@ -260,24 +295,43 @@ export async function getProducts(q: ProductQuery = {}, lang: LanguageCode = "da
       min_price: q.minPrice,
       max_price: q.maxPrice,
       stock_status: q.inStock ? "instock" : undefined,
-      per_page: q.perPage ?? 24,
-      page: q.page ?? 1,
       orderby: o?.orderby,
       order: o?.order,
     },
     lang,
+    completeListing,
+    pageSize,
+    q.page ?? 1,
   );
 
   if (!data) return applyLocalQuery(mockProducts, q);
 
   let products = data.map((p) => mapStoreProduct(p, lang));
-  if (q.beautyOnly) products = products.filter((p) => !isLikelyNonBeautyProduct(p.name, p.slug));
+  // Some beauty categories report a count, but Store API returns no products for that id.
+  // Fall back to name matches so nav categories such as Negle are not empty dead ends.
+  if (products.length === 0 && q.category && CATEGORY_NAME_FALLBACK[q.category]) {
+    const fallback = await storeGetProductPages(
+      { orderby: o?.orderby, order: o?.order },
+      lang,
+      true,
+      100,
+      1,
+    );
+    const pattern = CATEGORY_NAME_FALLBACK[q.category];
+    products = applyLocalQuery((fallback ?? []).map((p) => mapStoreProduct(p, lang)), {
+      ...q,
+      category: undefined,
+      perPage: undefined,
+    }).filter((p) => pattern.test(`${p.name} ${p.slug}`));
+  }
+  if (q.beautyOnly) products = products.filter((p) => !isHiddenFromMerchandising(p.name, p.slug));
   if (q.orderby === "saving") {
     products.sort(
       (a, b) =>
         Number(b.regular_price) - Number(b.price) - (Number(a.regular_price) - Number(a.price)),
     );
   }
+  if (!completeListing && q.perPage) products = products.slice(0, q.perPage);
   return products;
 }
 

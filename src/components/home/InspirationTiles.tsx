@@ -1,42 +1,40 @@
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/context/LanguageContext";
 
-const tiles = [
-  {
-    title: "Hudpleje",
-    path: "/kategori/hudpleje-ansigt",
-    image: "/brand/hero-hudpleje.webp",
-    blurb: "Serum, creme og ansigtsrens",
-  },
-  {
-    title: "Makeup",
-    path: "/kategori/kosmetik-ansigt",
-    image: "/brand/hero-makeup.webp",
-    blurb: "Foundation, mascara og mere",
-  },
-  {
-    title: "Hårpleje",
-    path: "/kategori/harpleje",
-    image: "/brand/hero-har.webp",
-    blurb: "Shampoo, styling og tools",
-  },
-  {
-    title: "Parfume",
-    path: "/kategori/parfume-dufte",
-    image: "/brand/hero-parfume.webp",
-    blurb: "Dame- og herreparfume",
-  },
-];
-
 export default function InspirationTiles() {
   const { t, localizedPath } = useLanguage();
+  const tiles = [
+    {
+      title: t.nav.hudpleje,
+      path: "/kategori/hudpleje-ansigt",
+      image: "/brand/hero-hudpleje.webp",
+      blurb: t.sections.tileSkincare,
+    },
+    {
+      title: t.nav.makeup,
+      path: "/kategori/kosmetik-ansigt",
+      image: "/brand/hero-makeup.webp",
+      blurb: t.sections.tileMakeup,
+    },
+    {
+      title: t.nav.haar,
+      path: "/kategori/harpleje",
+      image: "/brand/hero-har.webp",
+      blurb: t.sections.tileHair,
+    },
+    {
+      title: t.nav.parfume,
+      path: "/kategori/parfume-dufte",
+      image: "/brand/hero-parfume.webp",
+      blurb: t.sections.tileFragrance,
+    },
+  ];
+
   return (
     <section className="container-z py-10 sm:py-14">
       <div className="mb-6">
         <h2 className="text-xl font-bold sm:text-2xl">{t.sections.inspiration}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Shop Zebizas stærkeste kategorier — hudpleje, makeup, hårpleje og parfume.
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">{t.sections.inspirationSub}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {tiles.map((tile) => (
@@ -47,7 +45,7 @@ export default function InspirationTiles() {
           >
             <img
               src={tile.image}
-              alt={`${tile.title} hos Zebiza — ${tile.blurb}`}
+              alt={`${tile.title} — ${tile.blurb}`}
               loading="lazy"
               width={600}
               height={750}

@@ -12,6 +12,8 @@ import { getCategoryCopy, isGenericCategoryHtml } from "@/lib/categoryContent";
 import { sanitizeCategoryHtml } from "@/lib/contentSanitize";
 import { absoluteUrl } from "@/lib/site";
 import { isBeautyCategorySlug } from "@/lib/beautyCatalog";
+import { resolveCategorySlug } from "@/lib/urls";
+import { formatResultCount } from "@/lib/format";
 import { analytics } from "@/lib/analytics";
 type Kind = "all" | "category" | "collection";
 
@@ -79,7 +81,9 @@ export default function Collection({ kind, slug: fixedSlug }: { kind: Kind; slug
     copy?.relatedSlugs
       ?.map((s) => categories?.find((c) => c.slug === s))
       .filter(Boolean) ??
-    categories?.filter((c) => isBeautyCategorySlug(c.slug) && c.slug !== slug).slice(0, 8);
+    categories
+      ?.filter((c) => isBeautyCategorySlug(c.slug) && resolveCategorySlug(c.slug) === c.slug && c.slug !== slug)
+      .slice(0, 8);
 
   useEffect(() => {
     if (data?.length) analytics.viewItemList(data, title);
@@ -151,8 +155,7 @@ export default function Collection({ kind, slug: fixedSlug }: { kind: Kind; slug
         <h3 className="mb-2 text-sm font-bold uppercase tracking-wide">{t.filters.category}</h3>
         <ul className="space-y-1 text-sm text-muted-foreground">
           {categories
-            ?.filter((c) => isBeautyCategorySlug(c.slug))
-            .slice(0, 12)
+            ?.filter((c) => isBeautyCategorySlug(c.slug) && resolveCategorySlug(c.slug) === c.slug)
             .map((c) => (
               <li key={c.id}>
                 <Link to={localizedPath(`/kategori/${c.slug}`)} className="hover:text-foreground">
@@ -212,7 +215,9 @@ export default function Collection({ kind, slug: fixedSlug }: { kind: Kind; slug
             )}
           </button>
           <span className="hidden text-sm text-muted-foreground lg:block">
-            {data?.length ?? 0} {t.common.results}
+            {isLoading
+              ? t.common.loading
+              : formatResultCount(data?.length ?? 0, t.common.result, t.common.results)}
           </span>
           <div className="ml-auto flex items-center gap-2">
             <label className="text-sm text-muted-foreground" htmlFor="sort">
@@ -241,7 +246,9 @@ export default function Collection({ kind, slug: fixedSlug }: { kind: Kind; slug
 
           <div>
             {!isLoading && (data?.length ?? 0) === 0 ? (
-              <p className="py-16 text-center text-muted-foreground">{t.common.noResults}</p>
+              <p className="py-16 text-center text-muted-foreground">
+                {slug === "tilbud" ? t.common.noOffers : t.common.noResults}
+              </p>
             ) : (
               <ProductGrid products={data} isLoading={isLoading} skeletonCount={9} />
             )}
@@ -284,17 +291,17 @@ export default function Collection({ kind, slug: fixedSlug }: { kind: Kind; slug
           <h2 className="mb-4 text-lg font-bold">{t.category.faqTitle}</h2>
           <div className="max-w-3xl space-y-3 text-sm">
             <details className="border border-border p-4">
-              <summary className="cursor-pointer font-semibold">Hvornår kommer min pakke?</summary>
+              <summary className="cursor-pointer font-semibold">{t.category.faqDelivery}</summary>
               <p className="mt-2 text-muted-foreground">
                 {t.trust.delivery}. {t.product.deliveryEstimate}.
               </p>
             </details>
             <details className="border border-border p-4">
-              <summary className="cursor-pointer font-semibold">Kan jeg returnere?</summary>
+              <summary className="cursor-pointer font-semibold">{t.category.faqReturn}</summary>
               <p className="mt-2 text-muted-foreground">{t.pages.deliveryBody}</p>
             </details>
             <details className="border border-border p-4">
-              <summary className="cursor-pointer font-semibold">Er Zebiza en dansk webshop?</summary>
+              <summary className="cursor-pointer font-semibold">{t.category.faqDanish}</summary>
               <p className="mt-2 text-muted-foreground">
                 {t.trust.danishOwned}. {t.trust.support}.
               </p>

@@ -60,6 +60,7 @@ const LangRoutes = () => (
           <Route path="kurv" element={<Cart />} />
           <Route path="checkout" element={<Checkout />} />
           <Route path="kasse" element={<Navigate to="../checkout" replace relative="path" />} />
+          <Route path="hjaelp" element={<Navigate to="../kontakt" replace relative="path" />} />
           <Route path="tak" element={<OrderConfirmation />} />
           <Route path="om-zebiza" element={<StaticPage page="about" />} />
           <Route path="levering-og-returnering" element={<StaticPage page="delivery" />} />

@@ -39,7 +39,7 @@ const NON_BEAUTY =
 
 const CATEGORY_CANONICAL = {
   nails: "nails",
-  "nail-care": "nails",
+  "nail-care": "nail-care",
   "beauty-tools-generelt": "beauty-tools",
   "facial-tools": "beauty-tools",
   "parfume-kvinder": "parfume-dufte",
@@ -115,7 +115,7 @@ function categoryOwnerSlug(slug) {
   return CATEGORY_CANONICAL[slug] || slug;
 }
 
-function buildSitemap(products, categories) {
+function buildSitemap(products, categories, brands = []) {
   const urls = [...STATIC_PATHS];
   const seenCats = new Set();
   for (const c of categories) {
@@ -125,9 +125,13 @@ function buildSitemap(products, categories) {
     seenCats.add(slug);
     urls.push({ path: `/da/kategori/${slug}`, priority: "0.8" });
   }
+  for (const brand of brands) {
+    if (!brand.slug) continue;
+    urls.push({ path: `/da/brand/${brand.slug}`, priority: "0.6" });
+  }
   for (const p of products) {
     if (!p.is_in_stock) continue;
-    if (NON_BEAUTY.test(`${p.name} ${p.slug}`)) continue;
+    if (NON_BEAUTY.test(`${p.name} ${p.slug}`) || /refurbish/i.test(`${p.name} ${p.slug}`)) continue;
     urls.push({
       path: `/da/produkt/${p.slug}`,
       priority: "0.7",
@@ -164,7 +168,7 @@ function buildMerchantFeed(products) {
   const seenGtins = new Set();
 
   for (const p of products) {
-    if (NON_BEAUTY.test(`${p.name} ${p.slug}`)) {
+    if (NON_BEAUTY.test(`${p.name} ${p.slug}`) || /refurbish/i.test(`${p.name} ${p.slug}`)) {
       errors.nonBeautySkipped++;
       continue;
     }
@@ -248,7 +252,10 @@ async function main() {
   const { products, categories } = await fetchAllProducts();
   console.log(`Products: ${products.length}, categories: ${categories.length}`);
 
-  const sitemap = buildSitemap(products, categories);
+  const { data: brands } = await fetchJson(
+    `${API}/wp-json/wc/store/v1/products/brands?per_page=100`,
+  );
+  const sitemap = buildSitemap(products, categories, Array.isArray(brands) ? brands : []);
   const { xml: feed, count, errors } = buildMerchantFeed(products);
 
   mkdirSync(join(ROOT, "public"), { recursive: true });

@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-11-14T18:33:43.643Z",
+  "generatedAt": "2026-12-19T21:18:23.854Z",
   "feedUrl": "https://zebiza.com/merchant-feed.xml",
-  "productCount": 204,
-  "sourceProducts": 216,
+  "productCount": 178,
+  "sourceProducts": 191,
   "errors": {
     "missingTitle": 0,
-    "missingImage": 1,
-    "missingBrand": 18,
-    "missingGtin": 76,
+    "missingImage": 0,
+    "missingBrand": 20,
+    "missingGtin": 68,
     "invalidUrl": 0,
     "duplicateId": 0,
     "duplicateGtin": 0,
-    "nonBeautySkipped": 12,
+    "nonBeautySkipped": 13,
     "outOfStock": 0
   }
 }
