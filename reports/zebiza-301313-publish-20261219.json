@@ -1,0 +1,58 @@
+{
+  "objective": "zebiza-301313-publish-20261219",
+  "observed_copenhagen": "2026-12-19 12:22-12:35 Europe/Copenhagen",
+  "product": {
+    "wp_id": 301313,
+    "status": "publish",
+    "slug": "hat-puma-classic-cuff-beige-onesize",
+    "sku": "M0705751",
+    "date_local": "2026-12-19T12:10:39",
+    "date_gmt": "2026-12-19T11:10:39",
+    "modified_local": "2026-12-19T12:10:39",
+    "store_is_in_stock": false,
+    "store_price_minor": "1523",
+    "currency_minor_unit": 2,
+    "rank_math_title": "",
+    "categories": []
+  },
+  "publish_cause": {
+    "endpoint": "GET /wp-json/zac/v1/resolve-product/301233",
+    "called_during_prior_investigation_same_day": true,
+    "call_window_copenhagen": "2026-12-19 12:10:35-12:10:56",
+    "http": 200,
+    "response": {
+      "status": "ok",
+      "catalog_product_id": 301233,
+      "action_taken": "published_now",
+      "publication_status": "published",
+      "generation_id": 15377,
+      "wp_product_id": 301313,
+      "product_url": "https://zebiza.com/da/produkt/hat-puma-classic-cuff-beige-onesize",
+      "message": null
+    },
+    "wp_date_falls_inside_call_window": true,
+    "catalog_301233_is_not_woo_draft_301233": true,
+    "resolve_product_called_again_this_objective": false
+  },
+  "guest_page": {
+    "url": "https://zebiza.com/da/produkt/hat-puma-classic-cuff-beige-onesize",
+    "visible_text": "Ingen resultater fundet",
+    "lookup": "GET /wc/store/v1/products?slug=hat-puma-classic-cuff-beige-onesize&per_page=1&lang=da",
+    "lookup_result": [],
+    "get_by_id": 200,
+    "slug_with_stock_status_outofstock": 301313,
+    "same_empty_guest_page_on_other_oos": [301312, 301278],
+    "instock_control_page_renders": 301222
+  },
+  "counts": {
+    "wp_published": 216,
+    "store_default_total": 183,
+    "store_outofstock_total": 33
+  },
+  "not_done": [
+    "did not unpublish 301313",
+    "did not change price, stock, checkout, or DNS",
+    "did not publish drafts",
+    "did not call resolve-product again"
+  ]
+}
