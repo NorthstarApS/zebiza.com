@@ -1,0 +1,43 @@
+{
+  "objective": "zebiza-guest-defects-note-20261219",
+  "observed_at_europe_copenhagen": "2026-12-19 12:53-12:57",
+  "unpublished": true,
+  "deployed": false,
+  "published_to_live_shop": false,
+  "live_bundle": "/assets/index-CCeLE1MY.js",
+  "product_301313_status": "publish",
+  "excluded": [
+    "shipping_unknown cause",
+    "PR #7",
+    "out-of-stock slug lookup"
+  ],
+  "store_instock_total": 183,
+  "store_on_sale_count": 0,
+  "listing_cap_observed": 48,
+  "category_store_counts": {
+    "hudpleje-ansigt": 59,
+    "harpleje": 80,
+    "makeup": 11,
+    "bad-saebe": 1
+  },
+  "apex_html_bytes": 1914,
+  "merchant_feed_apex_content_type": "text/html",
+  "sitemap_locs": 249,
+  "guest_defects": [
+    "listing pages stop at 48 products with no next page",
+    "Tilbud shows 0 results",
+    "footer collection labels redirect to a different category or shop",
+    "kontakt and cookiepolitik render raw vc_ shortcodes",
+    "search document title is Siden blev ikke fundet",
+    "1 resultater grammar",
+    "/da/brands and /da/brand/hollister are guest 404",
+    "gas mask, elastic bands, and toothbrushes are searchable",
+    "English storefront leaves Danish title, nav, product names, newsletter, and cookie banner",
+    "product cards show 0 (0)",
+    "apex HTML shell has empty root and no h1",
+    "shop title is English on the Danish shop page",
+    "mobile cookie banner covers homepage hero buttons"
+  ],
+  "resolve_product_called": false,
+  "drafts_published": false
+}
