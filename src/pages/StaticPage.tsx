@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { getPageBySlug } from "@/services/contentApi";
+import { sanitizeStaticHtml } from "@/lib/contentSanitize";
 import Seo from "@/components/layout/Seo";
 import TrustBar from "@/components/layout/TrustBar";
 
@@ -26,7 +27,9 @@ export default function StaticPage({ page }: { page: PageKey }) {
   useEffect(() => {
     let active = true;
     getPageBySlug(slugMap[page], lang).then((res) => {
-      if (active && res?.content?.rendered) setRemoteHtml(res.content.rendered);
+      if (active && res?.content?.rendered) {
+        setRemoteHtml(sanitizeStaticHtml(res.content.rendered, lang));
+      }
     });
     return () => {
       active = false;
@@ -47,7 +50,7 @@ export default function StaticPage({ page }: { page: PageKey }) {
         ) : (
           <p className="text-base leading-relaxed text-muted-foreground">{body}</p>
         )}
-        {page === "contact" && (
+        {page === "contact" && !remoteHtml?.includes("@zebiza.com") && (
           <p className="mt-6 font-medium">kundeservice@zebiza.com</p>
         )}
       </article>

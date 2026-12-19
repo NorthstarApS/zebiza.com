@@ -36,7 +36,7 @@ export default function Hero() {
         <div className="relative min-h-[280px] md:min-h-[420px]">
           <img
             src="/brand/hero-beauty.webp"
-            alt="Hudpleje og beautyfavoritter hos Zebiza"
+            alt={t.hero.headline}
             width={1000}
             height={1000}
             className="absolute inset-0 h-full w-full object-cover"

@@ -70,14 +70,56 @@ export const mockProducts: WCProduct[] = names.map((name, i) => {
 });
 
 // Collection slugs (nav) mapped to how we filter the fallback catalog.
+const hasCategory = (p: WCProduct, slugs: string[]) =>
+  p.categories.some((c) => slugs.includes(c.slug));
+
+// Live Store products do not carry the mock merchandising badges, so collection
+// routes match real beauty categories and keep the collection heading.
 export const collectionFilters: Record<string, (p: WCProduct) => boolean> = {
-  nyheder: (p) => p.badges?.includes("nyhed") ?? false,
-  populaert: (p) => p.badges?.includes("populaer") ?? false,
-  beauty: (p) => p.categories.some((c) => c.slug === "beauty") || (p.badges?.includes("beauty") ?? false),
-  livsstil: (p) => p.categories.some((c) => c.slug === "livsstil"),
-  gaver: (p) => p.badges?.includes("gavefund") ?? false,
-  saeson: (p) => p.badges?.includes("saeson") ?? false,
-  hjem: (p) => p.categories.some((c) => c.slug === "hjem"),
-  "personlig-pleje": (p) => p.categories.some((c) => c.slug === "personlig-pleje"),
+  nyheder: () => true,
+  populaert: () => true,
+  beauty: (p) =>
+    p.categories.some((c) => c.slug === "beauty") ||
+    (p.badges?.includes("beauty") ?? false) ||
+    hasCategory(p, [
+      "hudpleje-ansigt",
+      "kosmetik-ansigt",
+      "harpleje",
+      "nails",
+      "nail-care",
+      "parfume-dufte",
+      "beauty-tools",
+      "barbering-grooming",
+    ]),
+  livsstil: (p) => hasCategory(p, ["livsstil", "kropspleje", "bad-saebe", "badeprodukter", "fodpleje"]),
+  gaver: (p) =>
+    (p.badges?.includes("gavefund") ?? false) ||
+    hasCategory(p, ["gaver", "parfume-dufte", "parfume-kvinder"]) ||
+    /gave|gift/i.test(p.name),
+  saeson: (p) =>
+    (p.badges?.includes("saeson") ?? false) ||
+    hasCategory(p, ["saeson", "haarstyling", "parfume-dufte", "parfume-kvinder", "kropspleje", "bad-saebe"]),
+  hjem: (p) =>
+    hasCategory(p, [
+      "hjem",
+      "beauty-tools",
+      "beauty-tools-generelt",
+      "facial-tools",
+      "makeup-pensler",
+      "spejle",
+      "haarboerster-redskaber",
+    ]),
+  "personlig-pleje": (p) =>
+    hasCategory(p, [
+      "personlig-pleje",
+      "hudpleje-ansigt",
+      "ansigtsrens",
+      "oejencreme",
+      "kropspleje",
+      "barbering-grooming",
+      "skaegpleje",
+      "bad-saebe",
+      "fodpleje",
+    ]),
   tilbud: (p) => p.on_sale,
 };

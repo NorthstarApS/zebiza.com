@@ -17,8 +17,8 @@ export default function Brands() {
   return (
     <>
       <Seo
-        title="Brands hos Zebiza — kendte beauty-mærker"
-        description="Udforsk brands hos Zebiza: hudpleje, makeup, hårpleje, parfume og beauty tools fra kendte og spændende mærker."
+        title={`${t.nav.brands} · Zebiza`}
+        description={t.meta.homeDescription}
         path="/brands"
       />
       <div className="border-b border-border bg-section">
@@ -28,11 +28,11 @@ export default function Brands() {
               {t.common.home}
             </Link>
             <span className="mx-1">/</span>
-            <span className="text-foreground">Brands</span>
+            <span className="text-foreground">{t.nav.brands}</span>
           </nav>
-          <h1 className="text-2xl font-bold sm:text-3xl">Brands</h1>
+          <h1 className="text-2xl font-bold sm:text-3xl">{t.nav.brands}</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Kendte beauty-brands og spændende hverdagsfavoritter — vælg et mærke for at se sortimentet.
+            {t.meta.homeDescription}
           </p>
         </div>
       </div>

@@ -18,7 +18,8 @@
 # English/legacy category aliases → Danish owners
 /da/kategori/skincare /da/kategori/hudpleje-ansigt 301
 /da/kategori/haircare /da/kategori/harpleje 301
-/da/kategori/nail-care /da/kategori/nails 301
+/da/kategori/negle /da/kategori/nails 301
+/da/kategori/neglepleje /da/kategori/nail-care 301
 /da/kategori/beauty-tools-generelt /da/kategori/beauty-tools 301
 /da/kategori/facial-tools /da/kategori/beauty-tools 301
 /da/kategori/parfume-kvinder /da/kategori/parfume-dufte 301
@@ -42,6 +43,13 @@
 /da/nyheder /da/index.html 200
 /da/populaert /da/index.html 200
 /da/brands /da/index.html 200
+/da/livsstil /da/index.html 200
+/da/gaver /da/index.html 200
+/da/saeson /da/index.html 200
+/da/hjem /da/index.html 200
+/da/personlig-pleje /da/index.html 200
+/da/beauty /da/index.html 200
+/da/hjaelp /da/kontakt 301
 /da/produkt/* /da/index.html 200
 /da/kategori/* /da/index.html 200
 /da/brand/* /da/index.html 200

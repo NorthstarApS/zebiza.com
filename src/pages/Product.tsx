@@ -313,7 +313,7 @@ export default function Product() {
                 <ShieldCheck className="h-4 w-4 text-price" /> {t.trust.securePayment}
               </p>
               <p className="flex items-center gap-2">
-                <RotateCcw className="h-4 w-4 text-purple" /> {t.trust.easyReturn} · 30 dage
+                <RotateCcw className="h-4 w-4 text-purple" /> {t.trust.easyReturn} · {t.product.returnWindow}
               </p>
             </div>
 

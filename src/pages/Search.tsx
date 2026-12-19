@@ -3,6 +3,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useSearch } from "@/hooks/useSearch";
 import ProductGrid from "@/components/product/ProductGrid";
 import Seo from "@/components/layout/Seo";
+import { formatResultCount } from "@/lib/format";
 
 export default function Search() {
   const { t } = useLanguage();
@@ -18,7 +19,11 @@ export default function Search() {
           {t.header.searchPlaceholder.replace("…", "")}: <span className="text-trend">{q}</span>
         </h1>
         <p className="mt-1 mb-6 text-sm text-muted-foreground">
-          {enabled ? `${data?.length ?? 0} ${t.common.results}` : t.common.empty}
+          {!enabled
+            ? t.common.empty
+            : isLoading
+              ? t.common.loading
+              : formatResultCount(data?.length ?? 0, t.common.result, t.common.results)}
         </p>
         {enabled && !isLoading && (data?.length ?? 0) === 0 ? (
           <p className="py-16 text-center text-muted-foreground">{t.common.noResults}</p>

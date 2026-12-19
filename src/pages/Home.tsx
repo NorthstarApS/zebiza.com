@@ -37,26 +37,26 @@ export default function Home() {
       <InspirationTiles />
 
       <ProductSection
-        title="Makeup"
+        title={t.nav.makeup}
         query={{ category: "kosmetik-ansigt", perPage: 8, beautyOnly: true }}
         viewAllPath="/kategori/kosmetik-ansigt"
       />
 
       <ProductSection
-        title="Hårpleje"
+        title={t.nav.haar}
         query={{ category: "harpleje", perPage: 8, beautyOnly: true }}
         viewAllPath="/kategori/harpleje"
         tone="section"
       />
 
       <ProductSection
-        title="Parfume & dufte"
+        title={t.nav.parfume}
         query={{ category: "parfume-dufte", perPage: 8, beautyOnly: true }}
         viewAllPath="/kategori/parfume-dufte"
       />
 
       <ProductSection
-        title="Beauty tools"
+        title={t.nav.tools}
         query={{ category: "beauty-tools", perPage: 8, beautyOnly: true }}
         viewAllPath="/kategori/beauty-tools"
         tone="section"

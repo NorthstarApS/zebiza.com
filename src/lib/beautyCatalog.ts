@@ -72,6 +72,11 @@ export function isLikelyNonBeautyProduct(name: string, slug = ""): boolean {
   return NON_BEAUTY_PATTERNS.some((re) => re.test(hay));
 }
 
+/** Hide non-beauty and refurbished items from shop grids, search, and homepage rails. */
+export function isHiddenFromMerchandising(name: string, slug = ""): boolean {
+  return isLikelyNonBeautyProduct(name, slug) || /refurbish/i.test(`${name} ${slug}`);
+}
+
 export function isBeautyCategorySlug(slug: string): boolean {
   return BEAUTY_CATEGORY_SLUGS.has(slug);
 }

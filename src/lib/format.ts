@@ -8,6 +8,10 @@ const locales: Record<LanguageCode, string> = {
 };
 
 // Store currency is DKK (Danish-owned webshop). Display formatting adapts to language.
+export function formatResultCount(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
 export function formatPrice(value: number | string, lang: LanguageCode = "da"): string {
   const num = typeof value === "string" ? Number(value) : value;
   if (!Number.isFinite(num)) return "";

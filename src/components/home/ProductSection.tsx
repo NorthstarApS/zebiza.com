@@ -15,6 +15,7 @@ interface Props {
 export default function ProductSection({ title, query, viewAllPath, tone = "default" }: Props) {
   const { t, localizedPath } = useLanguage();
   const { data, isLoading } = useProducts({ perPage: 8, ...query });
+  if (!isLoading && query.onSale && (data?.length ?? 0) === 0) return null;
 
   return (
     <section className={tone === "section" ? "bg-section" : ""}>

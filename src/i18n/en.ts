@@ -3,7 +3,7 @@ import type { Dictionary } from "./da";
 const en: Dictionary = {
   meta: {
     langName: "English",
-    homeTitle: "Zebiza — beauty favourites, known brands and everyday finds",
+    homeTitle: "Skincare, makeup and fragrance online | Zebiza",
     homeDescription:
       "Danish beauty webshop with skincare, makeup, haircare, nails, fragrance and beauty tools. Fair prices and delivery in Denmark.",
   },
@@ -20,6 +20,14 @@ const en: Dictionary = {
     pleje: "Personal care",
     tilbud: "Deals",
     shop: "Shop",
+    hudpleje: "Skincare",
+    makeup: "Makeup",
+    haar: "Hair",
+    negle: "Nails",
+    parfume: "Fragrance",
+    tools: "Beauty tools",
+    maend: "Men",
+    brands: "Brands",
   },
   header: {
     searchPlaceholder: "Search product, brand, EAN or SKU…",
@@ -51,7 +59,9 @@ const en: Dictionary = {
     couponPlaceholder: "Discount code",
     empty: "Nothing here right now",
     results: "results",
+    result: "result",
     noResults: "No results found",
+    noOffers: "There are no current offers. Browse the shop for price and stock.",
     home: "Home",
   },
   badges: {
@@ -82,6 +92,11 @@ const en: Dictionary = {
     prisvenlige: "Affordable finds",
     bestsellere: "Bestsellers",
     inspiration: "Get inspired",
+    inspirationSub: "Shop Zebiza's strongest categories — skincare, makeup, haircare and fragrance.",
+    tileSkincare: "Serum, cream and cleanser",
+    tileMakeup: "Foundation, mascara and more",
+    tileHair: "Shampoo, styling and tools",
+    tileFragrance: "Fragrance for women and men",
     relatedCategories: "Related categories",
     relatedProducts: "You might also like",
     recentlyViewed: "Recently viewed",
@@ -141,6 +156,7 @@ const en: Dictionary = {
     quantity: "Quantity",
     micro: "Great for you who want a simple solution, clear use and a fair price.",
     stickyAdd: "Add to cart",
+    returnWindow: "30 days",
   },
   cart: {
     title: "Your cart",
@@ -185,6 +201,9 @@ const en: Dictionary = {
       "Find products that suit your everyday life, your needs and your budget at Zebiza.com.",
     seoBlockTitle: "About this category",
     faqTitle: "Frequently asked questions",
+    faqDelivery: "When will my parcel arrive?",
+    faqReturn: "Can I return an item?",
+    faqDanish: "Is Zebiza a Danish webshop?",
   },
   footer: {
     about: "About Zebiza",
