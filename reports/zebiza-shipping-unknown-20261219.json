@@ -1,0 +1,128 @@
+{
+  "objective": "zebiza-shipping-unknown-20261219",
+  "observed_utc": "2026-12-19T11:14:24Z",
+  "observed_copenhagen": "2026-12-19 12:14 Europe/Copenhagen",
+  "concrete_shipping_unknown_cause": null,
+  "cause_status": "BLOCKED_NO_DATAHUB_READ",
+  "dk_quote_renewal_without_publish": "UNKNOWN_BLOCKED",
+  "woo_ids": [
+    {
+      "id": 300468,
+      "name": "Fama Fabre hårbørste Curler",
+      "sku": "V3401659",
+      "wp_v2": 401,
+      "store": 404,
+      "wc_v3": 401,
+      "pages_feed_availability": "in_stock",
+      "assignment_woo_stock": 0,
+      "assignment_datahub_stock": 1,
+      "assignment_eligibility": "BLOCKED",
+      "assignment_reason": "shipping_unknown"
+    },
+    {
+      "id": 300748,
+      "name": "Olie til Skæg Trussardi PRIMO 50 ml",
+      "sku": "S05127438",
+      "wp_v2": 401,
+      "store": 404,
+      "wc_v3": 401,
+      "pages_feed_availability": "in_stock"
+    },
+    {
+      "id": 300767,
+      "name": "Rejsetoilettaske Moos Passion Multifarvet Polyester Genbrug 23 x 12 x 8 cm",
+      "sku": "S4312011",
+      "wp_v2": 401,
+      "store": 404,
+      "wc_v3": 401,
+      "pages_feed_availability": "in_stock"
+    },
+    {
+      "id": 300979,
+      "name": "CBD Behandling til Trætte Ben – InnovaGoods",
+      "sku": "V0103985",
+      "wp_v2": 401,
+      "store": 404,
+      "wc_v3": 401,
+      "pages_feed_availability": "in_stock"
+    },
+    {
+      "id": 301233,
+      "name": "Dameparfume Cartier Déclaration Parfum",
+      "sku": "M0125955",
+      "wp_v2": 401,
+      "store": 404,
+      "wc_v3": 401,
+      "pages_feed_availability": "in_stock"
+    },
+    {
+      "id": 301296,
+      "name": "Wella Permanent hårfarve i creme",
+      "sku": null,
+      "wp_v2": 401,
+      "store": 404,
+      "wc_v3": 401,
+      "pages_feed_availability": null,
+      "live_store_instock_2026_12_18": true
+    }
+  ],
+  "catalog_resolve_side_effect": {
+    "endpoint": "GET /wp-json/zac/v1/resolve-product/{catalog_product_id}",
+    "note": "Catalog IDs are not Woo IDs. resolve-product can publish.",
+    "301233": {
+      "http": 200,
+      "action_taken": "published_now",
+      "wp_product_id": 301313,
+      "generation_id": 15377,
+      "product": "Hat Puma Classic Cuff Beige Onesize",
+      "sku": "M0705751",
+      "wp_date_local": "2026-12-19T12:10:39",
+      "store_in_stock": false,
+      "price_minor": "1523",
+      "weight": "",
+      "unpublished_afterwards": false
+    },
+    "301296": {
+      "http": 200,
+      "action_taken": "already_published",
+      "wp_product_id": 301312,
+      "note": "Champion hoodie, not Woo draft 301296 Wella"
+    },
+    "no_generation": [300468, 300748, 300767, 300979]
+  },
+  "live_counts_after_resolve": {
+    "wp_published_products": 216,
+    "store_instock": 183,
+    "store_outofstock": 33,
+    "earlier_same_day_wp_published": 215,
+    "earlier_same_day_store_oos": 32
+  },
+  "weight_gap_published_instock": {
+    "store_instock_sampled": 183,
+    "missing_or_zero_weight": 31,
+    "missing_cj_sku_prefix": 30,
+    "note": "Empty Woo weight is not a publish blocker for those 31 live in-stock products."
+  },
+  "shop_dk_shipping_2026_12_18": {
+    "product_id": 301296,
+    "rate_id": "flat_rate:3",
+    "name": "Fragt 59 kr.",
+    "source": "reports/zebiza-recovery-20261218-funnel.json"
+  },
+  "access": {
+    "repo_contains_shipping_unknown": false,
+    "ssh_22": "timeout",
+    "zac_api_3040": "timeout",
+    "wp_admin_secrets_in_env": false,
+    "dashboard_api_overview": 401,
+    "webdata_worker_connected": true,
+    "task_can_place_on_private_worker": false
+  },
+  "not_done": [
+    "did not publish the six Woo drafts",
+    "did not mass-publish drafts",
+    "did not change price, stock, checkout, or DNS",
+    "did not renew a DK freight quote",
+    "did not unpublish 301313"
+  ]
+}
