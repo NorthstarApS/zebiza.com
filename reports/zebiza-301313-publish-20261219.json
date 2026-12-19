@@ -18,6 +18,8 @@
   "publish_cause": {
     "endpoint": "GET /wp-json/zac/v1/resolve-product/301233",
     "called_during_prior_investigation_same_day": true,
+    "call_window_copenhagen": "2026-12-19 12:10:35-12:10:56",
+    "http": 200,
     "response": {
       "status": "ok",
       "catalog_product_id": 301233,
@@ -25,8 +27,10 @@
       "publication_status": "published",
       "generation_id": 15377,
       "wp_product_id": 301313,
-      "product_url": "https://zebiza.com/da/produkt/hat-puma-classic-cuff-beige-onesize"
+      "product_url": "https://zebiza.com/da/produkt/hat-puma-classic-cuff-beige-onesize",
+      "message": null
     },
+    "wp_date_falls_inside_call_window": true,
     "catalog_301233_is_not_woo_draft_301233": true,
     "resolve_product_called_again_this_objective": false
   },
