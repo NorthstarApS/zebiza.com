@@ -36,7 +36,7 @@ export function useFilters(base: Partial<ProductQuery> = {}) {
       minPrice: filters.minPrice,
       maxPrice: filters.maxPrice,
       orderby: filters.orderby,
-      perPage: 48,
+      completeListing: true,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [filters, JSON.stringify(base)],

@@ -87,6 +87,8 @@ export interface ProductQuery {
   brand?: string;
   /** When true, exclude likely non-beauty merchandising items. */
   beautyOnly?: boolean;
+  /** When true, follow Store API pages until the matching catalog is exhausted. */
+  completeListing?: boolean;
 }
 
 /** Raw Store API product (subset). */
