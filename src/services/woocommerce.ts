@@ -223,21 +223,53 @@ async function resolveCategoryId(q: ProductQuery, lang: LanguageCode): Promise<n
   return cat?.id;
 }
 
+const LISTING_PAGE_SIZE = 100;
+const MAX_LISTING_PAGES = 20;
+
+async function storeGetProductPages(
+  params: Record<string, string | number | boolean | undefined>,
+  lang: LanguageCode,
+  completeListing: boolean,
+  pageSize: number,
+): Promise<StoreProduct[] | null> {
+  const startPage = completeListing ? 1 : Number(params.page ?? 1);
+  const first = await storeGet<StoreProduct[]>(
+    "/products",
+    { ...params, per_page: pageSize, page: startPage },
+    lang,
+  );
+  if (!first.data) return null;
+  if (!completeListing || first.data.length < pageSize) return first.data;
+
+  const all = [...first.data];
+  const expected = first.total;
+  for (let page = 2; page <= MAX_LISTING_PAGES; page++) {
+    const next = await storeGet<StoreProduct[]>(
+      "/products",
+      { ...params, per_page: pageSize, page },
+      lang,
+    );
+    if (!next.data?.length) break;
+    all.push(...next.data);
+    if (next.data.length < pageSize) break;
+    if (expected != null && all.length >= expected) break;
+  }
+  return all;
+}
+
 export async function getProducts(q: ProductQuery = {}, lang: LanguageCode = "da"): Promise<WCProduct[]> {
+  const completeListing = Boolean(q.completeListing) && q.page == null;
   // Collection merchandising keys (nyheder, beauty, …) use local heuristics on fetched lists
   if (q.category && collectionFilters[q.category]) {
-    const { data } = await storeGet<StoreProduct[]>(
-      "/products",
-      {
-        per_page: Math.min(q.perPage ?? 24, 100),
-        orderby: "date",
-        order: "desc",
-      },
+    const data = await storeGetProductPages(
+      { orderby: "date", order: "desc" },
       lang,
+      completeListing,
+      completeListing ? LISTING_PAGE_SIZE : Math.min(q.perPage ?? 24, 100),
     );
     const mapped = (data ?? []).map((p) => mapStoreProduct(p, lang));
     const source = data ? mapped : mockProducts;
-    return applyLocalQuery(source, q);
+    return applyLocalQuery(source, completeListing ? { ...q, perPage: undefined } : q);
   }
 
   const categoryId = await resolveCategoryId(q, lang);
@@ -251,8 +283,7 @@ export async function getProducts(q: ProductQuery = {}, lang: LanguageCode = "da
   };
   const o = q.orderby ? orderMap[q.orderby] : { orderby: "date", order: "desc" };
 
-  const { data } = await storeGet<StoreProduct[]>(
-    "/products",
+  const data = await storeGetProductPages(
     {
       category: categoryId,
       search: q.search,
@@ -260,15 +291,16 @@ export async function getProducts(q: ProductQuery = {}, lang: LanguageCode = "da
       min_price: q.minPrice,
       max_price: q.maxPrice,
       stock_status: q.inStock ? "instock" : undefined,
-      per_page: q.perPage ?? 24,
-      page: q.page ?? 1,
+      page: completeListing ? 1 : (q.page ?? 1),
       orderby: o?.orderby,
       order: o?.order,
     },
     lang,
+    completeListing,
+    completeListing ? LISTING_PAGE_SIZE : (q.perPage ?? 24),
   );
 
-  if (!data) return applyLocalQuery(mockProducts, q);
+  if (!data) return applyLocalQuery(mockProducts, completeListing ? { ...q, perPage: undefined } : q);
 
   let products = data.map((p) => mapStoreProduct(p, lang));
   if (q.beautyOnly) products = products.filter((p) => !isLikelyNonBeautyProduct(p.name, p.slug));
